@@ -1,5 +1,5 @@
+import 'package:bibicard_app/screens/login.dart';
 import 'package:flutter/material.dart';
-import 'package:bibicard_app/screens/registration.dart';
 
 void main() {
   runApp(MyApp());
@@ -10,11 +10,11 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-        title: 'Reception App',
+        title: 'BibiCard',
         theme: ThemeData(
           primarySwatch: Colors.blueGrey,
           visualDensity: VisualDensity.adaptivePlatformDensity,
         ),
-        home: RegistrationScreen());
+        home: LoginScreen());
   }
 }
