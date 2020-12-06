@@ -1,26 +1,20 @@
-import 'package:bibicard_app/providers/users_model.dart';
-import 'package:bibicard_app/screens/login.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:bibicard_app/screens/registration.dart';
 
-import 'common/auth.dart';
-
-void main() => runApp(MyApp());
+void main() {
+  runApp(MyApp());
+}
 
 class MyApp extends StatelessWidget {
+  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (context) => UsersModel(),
-      child: MaterialApp(
-        title: 'Bibi Card',
-        debugShowCheckedModeBanner: false,
+    return MaterialApp(
+        title: 'Reception App',
         theme: ThemeData(
-          platform: TargetPlatform.iOS,
-          primarySwatch: Colors.deepOrange,
+          primarySwatch: Colors.blueGrey,
+          visualDensity: VisualDensity.adaptivePlatformDensity,
         ),
-        home: AuthService().handleAuth(),
-      ),
-    );
+        home: RegistrationScreen());
   }
 }
