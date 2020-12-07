@@ -1,7 +1,6 @@
 import 'package:bibicard_app/common/api.dart';
 import 'package:bibicard_app/common/utils.dart';
 import 'package:dio/dio.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'dart:convert';
@@ -59,13 +58,15 @@ class AuthService {
   }
 
   //Sign out
+  /*
   signOut() async {
     FirebaseAuth.instance.signOut();
     SharedPreferences prefs = await SharedPreferences.getInstance();
     prefs.remove("CURRENT_USER");
   }
-
+*/
   //SignIn
+  /*
   signIn(AuthCredential authCreds) {
     FirebaseAuth.instance.signInWithCredential(authCreds);
   }
@@ -102,6 +103,7 @@ class AuthService {
       onError(msg);
     });
   }
+  */
 
   getErrorMessage(code) {
     switch (code) {

@@ -4,7 +4,6 @@ import 'package:bibicard_app/common/auth.dart';
 import 'package:bibicard_app/resources/icons/my_icons_icons.dart';
 import 'package:bibicard_app/resources/styles/app_colors.dart';
 import 'package:bibicard_app/resources/widgets/primary_button.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:bibicard_app/common/utils.dart';
@@ -205,7 +204,7 @@ class _LoginScreenState extends State<LoginScreen> {
         print(value);
         print(value['data']);
         if (value['data'] == true) {
-          verifyPhone(phoneNumber);
+          //verifyPhone(phoneNumber);
           setState(() {
             _smsCodeSent = true;
           });
@@ -484,6 +483,7 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+/*
   Future<void> verifyPhone(phoneNo) async {
     final PhoneVerificationCompleted verified = (AuthCredential authResult) {
       AuthService().signIn(authResult);
@@ -513,7 +513,7 @@ class _LoginScreenState extends State<LoginScreen> {
         codeSent: smsSent,
         codeAutoRetrievalTimeout: autoTimeout);
   }
-
+*/
   @override
   void dispose() {
     super.dispose();
