@@ -449,6 +449,7 @@ class _LoginScreenState extends State<LoginScreen> {
           backgroundColor: AppColors.primaryColor,
         ),
       );
+
       /*
       AuthService().signInWithOTP(pinCode, verificationId, () {
         Navigator.pushReplacement(context,
@@ -473,7 +474,6 @@ class _LoginScreenState extends State<LoginScreen> {
               if (this.mounted)
                 setState(() {
                   _smsCodeSent = false;
-                  //_codeValueController = null;
                 });
             } else {
               _smsCountdown = _smsCountdown - 1;

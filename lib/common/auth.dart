@@ -57,6 +57,15 @@ class AuthService {
     return user;
   }
 
+  SignInTemp() async {
+    /*
+    var prefs = await SharedPreferences.getInstance();
+
+    prefs.remove("CURRENT_USER");
+    prefs.setString("CURRENT_USER", json.encode(value));
+    CurrentUser = getUserFromMap(value) as models.User;
+    */
+  }
   //Sign out
   /*
   signOut() async {

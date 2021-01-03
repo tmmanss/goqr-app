@@ -7,7 +7,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class Api {
-  final String _endpoint = "http://192.168.1.5/city_life_api/";
+  final String _endpoint = "http://192.168.1.4:8181/";
   //final String _endpoint = "http://192.168.137.1/city_life_api/";
   //final String _endpoint = "http://192.168.42.128/city_life_api/";
 
@@ -91,12 +91,12 @@ class Api {
 
   Future<dynamic> checkUser(String phone) {
     phone = phone.replaceAll("+", "%2B");
-    return get("user/check?phone=" + phone, null);
+    return get("user/check/?phone=" + phone, null);
   }
 
   Future<dynamic> getCurrentUser() {
     print('getCurrentUser');
-    return get("user/current", null);
+    return get("user/current/", null);
   }
 
   String getUserImageUrl(String guid) {
