@@ -95,7 +95,6 @@ class Api {
   }
 
   Future<dynamic> getCurrentUser() {
-    print('getCurrentUser');
     return get("user/current/", null);
   }
 

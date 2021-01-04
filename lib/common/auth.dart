@@ -43,7 +43,7 @@ class AuthService {
     });
   }
 
-  Future<models.User> getUserFromMap(map) async {
+  models.User getUserFromMap(map) {
     var user = models.User();
     user.username = map['data']['username'];
     user.id = int.parse(map['data']['id']);
@@ -58,68 +58,37 @@ class AuthService {
     return user;
   }
 
-  SignInTemp() async {
-    /*
-    FirebaseAuth.instance.verifyPhoneNumber(
-        phoneNumber: '+71111111111',
-        verificationCompleted: (PhoneAuthCredential credential) {
-          print('verificationCompleted');
-        },
-        verificationFailed: (FirebaseAuthException e) {
-          print('verificationFailed');
-        },
-        codeSent: (String verificationId, int resendToken) {
-          print('codeSent');
-        },
-        codeAutoRetrievalTimeout: (String verificationId) {
-          print('codeAutoRetrievalTimeout');
-        });
-        */
-    /*
-    var prefs = await SharedPreferences.getInstance();
-
-    prefs.remove("CURRENT_USER");
-    prefs.setString("CURRENT_USER", json.encode(value));
-    CurrentUser = getUserFromMap(value) as models.User;
-    */
-  }
-  //Sign out
-  /*
   signOut() async {
     FirebaseAuth.instance.signOut();
     SharedPreferences prefs = await SharedPreferences.getInstance();
     prefs.remove("CURRENT_USER");
   }
-*/
-  //SignIn
-  /*
+
   signIn(AuthCredential authCreds) {
     FirebaseAuth.instance.signInWithCredential(authCreds);
   }
 
   signInWithOTP(smsCode, verId, onSuccess, onError) {
-    // ignore: deprecated_member_use
-    AuthCredential authCreds = PhoneAuthProvider.getCredential(
-        verificationId: verId, smsCode: smsCode);
+    print('signInWithOTP');
+    var authCreds =
+        PhoneAuthProvider.credential(verificationId: verId, smsCode: smsCode);
 
-    FirebaseAuth.instance.signInWithCredential(authCreds).then((value) {
-      UserCredential res = value as UserCredential;
-      res.user.getIdToken().then((value) async {
-        IdTokenResult t = value as IdTokenResult;
-
+    FirebaseAuth.instance.signInWithCredential(authCreds).then((res) {
+      print(res);
+      res.user.getIdToken().then((token) async {
+        print(token);
         final storage = new FlutterSecureStorage();
-        storage.write(key: "FIREBASE_TOKEN", value: t.token);
+        storage.write(key: "FIREBASE_TOKEN", value: token);
         SharedPreferences prefs = await SharedPreferences.getInstance();
 
         Api.Instanse.getCurrentUser().then((value) {
           print(value);
           prefs.remove("CURRENT_USER");
           prefs.setString("CURRENT_USER", json.encode(value));
-          CurrentUser = getUserFromMap(value) as models.User;
+          CurrentUser = getUserFromMap(value);
           onSuccess();
         }).catchError((Object e) {
-          DioError ex = e as DioError;
-          print(ex.response.data);
+          print(e);
           signOut();
         });
       });
@@ -129,7 +98,6 @@ class AuthService {
       onError(msg);
     });
   }
-  */
 
   getErrorMessage(code) {
     switch (code) {

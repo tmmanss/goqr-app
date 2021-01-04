@@ -1,15 +1,17 @@
 import 'dart:async';
 import 'package:bibicard_app/common/api.dart';
+import 'package:bibicard_app/common/auth.dart';
 import 'package:bibicard_app/resources/icons/my_icons_icons.dart';
 import 'package:bibicard_app/resources/styles/app_colors.dart';
 import 'package:bibicard_app/resources/widgets/primary_button.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:bibicard_app/common/utils.dart';
 import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
+import 'package:bibicard_app/screens/registration_screen.dart';
+import 'package:bibicard_app/screens/home_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   @override
@@ -33,11 +35,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   bool _smsCodeSent = false;
 
-  String _status;
-
-  AuthCredential _phoneAuthCredential;
   String _verificationId;
-  int _code;
 
   @override
   Widget build(BuildContext context) {
@@ -209,7 +207,7 @@ class _LoginScreenState extends State<LoginScreen> {
         print(value);
         print(value['data']);
         if (value['data'] == true) {
-          verifyPhoneNumber(phoneNumber);
+          verifyPhone(phoneNumber);
           _pageController.animateToPage(1,
               duration: Duration(milliseconds: 850), curve: Curves.easeInCubic);
           _startSmsTimer();
@@ -227,13 +225,11 @@ class _LoginScreenState extends State<LoginScreen> {
           width: 210, // match_parent
           child: RaisedButton(
             onPressed: () {
-              /*
               Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => new RegistrationScreen(),
+                    builder: (context) => RegistrationScreen(),
                   ));
-                  */
             },
             child: Text("Регистрация"),
           )),
@@ -436,7 +432,6 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _sendPinCode(BuildContext ctx) async {
-    print('_sendPinCode()');
     if (pinCode == null || pinCode.length != 6) {
       showCustomSnackBar(ctx, 'Пожалуйста введите код корректно!', Colors.red,
           Icon(MyIcons.warning), 3);
@@ -450,71 +445,48 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       );
 
-      PhoneAuthCredential phoneAuthCredential = PhoneAuthProvider.credential(
-          verificationId: this._verificationId, smsCode: this.pinCode);
-
-      FirebaseAuth.instance
-          .signInWithCredential(phoneAuthCredential)
-          .then((value) {
-        /*
-            Navigator.pushReplacement(context,
+      AuthService().signInWithOTP(pinCode, this._verificationId, () {
+        Navigator.pushReplacement(context,
             MaterialPageRoute(builder: (BuildContext context) => HomeScreen()));
-            */
-        print(value);
-      }).catchError((error) {
-        print('catched error');
-        print(error);
-        String msg = "Неверный код!";
+      }, (String msg) {
+        print('asdada sd ad asd');
+        print(msg);
         showCustomSnackBar(ctx, msg, Colors.red, Icon(MyIcons.warning), 3);
       });
     }
   }
 
-  void verifyPhoneNumber(String phoneNumber) {
-    String formattedPhone = _phoneValueController
-        .getUnmaskedText()
-        .replaceAll(RegExp(r'\s\b|\b\s'), '');
-    String phoneNumber = "+7" + formattedPhone;
+  Future<void> verifyPhone(phoneNo) async {
+    final PhoneVerificationCompleted verified = (AuthCredential authResult) {
+      AuthService().signIn(authResult);
+    };
 
-    FirebaseAuth auth = FirebaseAuth.instance;
+    final PhoneVerificationFailed verificationfailed =
+        (FirebaseAuthException e) {
+      print('${e.message}');
+      if (e.code == 'invalid-phone-number') {
+        print('The provided phone number is not valid.');
+      }
+    };
 
-    auth.verifyPhoneNumber(
-        phoneNumber: phoneNumber,
-        timeout: const Duration(seconds: 60),
-        verificationCompleted: (PhoneAuthCredential credential) async {
-          print('verificationCompleted');
-          setState(() {
-            _status += 'verificationCompleted\n';
-          });
-          this._phoneAuthCredential = credential;
-          print(credential);
-          await auth.signInWithCredential(credential);
-        },
-        verificationFailed: (FirebaseAuthException e) {
-          print('verificationFailed');
-          if (e.code == 'invalid-phone-number') {
-            print('The provided phone number is not valid.');
-          }
-        },
-        codeSent: (String verificationId, int resendToken) async {
-          print('codeSent');
+    final PhoneCodeSent smsSent = (String verId, [int forceResend]) {
+      this._verificationId = verId;
+      setState(() {
+        this._smsCodeSent = true;
+      });
+    };
 
-          this._verificationId = verificationId;
-          print(verificationId);
-          this._code = resendToken;
-          print(resendToken.toString());
-          setState(() {
-            _status += 'Code Sent\n';
-            _smsCodeSent = true;
-          });
-        },
-        codeAutoRetrievalTimeout: (String verificationId) {
-          print('codeAutoRetrievalTimeout');
-          setState(() {
-            _status += 'codeAutoRetrievalTimeout\n';
-          });
-          print(verificationId);
-        });
+    final PhoneCodeAutoRetrievalTimeout autoTimeout = (String verId) {
+      this._verificationId = verId;
+    };
+
+    await FirebaseAuth.instance.verifyPhoneNumber(
+        phoneNumber: phoneNo,
+        timeout: const Duration(seconds: 5),
+        verificationCompleted: verified,
+        verificationFailed: verificationfailed,
+        codeSent: smsSent,
+        codeAutoRetrievalTimeout: autoTimeout);
   }
 
   void _startSmsTimer() {
@@ -537,37 +509,6 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-/*
-  Future<void> verifyPhone(phoneNo) async {
-    final PhoneVerificationCompleted verified = (AuthCredential authResult) {
-      AuthService().signIn(authResult);
-    };
-
-    final PhoneVerificationFailed verificationfailed =
-        (FirebaseException authException) {
-      print('${authException.message}');
-    };
-
-    final PhoneCodeSent smsSent = (String verId, [int forceResend]) {
-      this.verificationId = verId;
-      setState(() {
-        this._smsCodeSent = true;
-      });
-    };
-
-    final PhoneCodeAutoRetrievalTimeout autoTimeout = (String verId) {
-      this.verificationId = verId;
-    };
-
-    await FirebaseAuth.instance.verifyPhoneNumber(
-        phoneNumber: phoneNo,
-        timeout: const Duration(seconds: 5),
-        verificationCompleted: verified,
-        verificationFailed: verificationfailed,
-        codeSent: smsSent,
-        codeAutoRetrievalTimeout: autoTimeout);
-  }
-*/
   @override
   void dispose() {
     super.dispose();
