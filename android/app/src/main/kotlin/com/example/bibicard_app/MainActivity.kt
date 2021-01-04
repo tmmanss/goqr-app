@@ -1,4 +1,4 @@
-package com.example.bibicard_app
+package kz.smartdev.bibicard
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -1,9 +1,10 @@
 import 'dart:async';
 import 'package:bibicard_app/common/api.dart';
-import 'package:bibicard_app/common/auth.dart';
 import 'package:bibicard_app/resources/icons/my_icons_icons.dart';
 import 'package:bibicard_app/resources/styles/app_colors.dart';
 import 'package:bibicard_app/resources/widgets/primary_button.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:bibicard_app/common/utils.dart';
@@ -20,8 +21,6 @@ class _LoginScreenState extends State<LoginScreen> {
   PageController _pageController = new PageController(initialPage: 0);
   Timer _timer;
 
-  String verificationId;
-
   var _phoneValueController = MaskTextInputFormatter(
       mask: '(###) ###-##-##', filter: {"#": RegExp(r'[0-9]')});
   var textCtrl = TextEditingController();
@@ -33,6 +32,12 @@ class _LoginScreenState extends State<LoginScreen> {
   String currentText = "";
 
   bool _smsCodeSent = false;
+
+  String _status;
+
+  AuthCredential _phoneAuthCredential;
+  String _verificationId;
+  int _code;
 
   @override
   Widget build(BuildContext context) {
@@ -204,10 +209,7 @@ class _LoginScreenState extends State<LoginScreen> {
         print(value);
         print(value['data']);
         if (value['data'] == true) {
-          //verifyPhone(phoneNumber);
-          setState(() {
-            _smsCodeSent = true;
-          });
+          verifyPhoneNumber(phoneNumber);
           _pageController.animateToPage(1,
               duration: Duration(milliseconds: 850), curve: Curves.easeInCubic);
           _startSmsTimer();
@@ -423,9 +425,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               color: Colors.white, size: 25),
                           onPressed: () {
                             _sendPinCode(ctx);
-                          }
-                          // sending verific  ation code from firebase to firebase and Backend
-                          ))),
+                          }))),
               Text("Подтвердить",
                   textAlign: TextAlign.start, style: TextStyle(fontSize: 12))
             ],
@@ -450,17 +450,71 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       );
 
-      /*
-      AuthService().signInWithOTP(pinCode, verificationId, () {
-        Navigator.pushReplacement(context,
+      PhoneAuthCredential phoneAuthCredential = PhoneAuthProvider.credential(
+          verificationId: this._verificationId, smsCode: this.pinCode);
+
+      FirebaseAuth.instance
+          .signInWithCredential(phoneAuthCredential)
+          .then((value) {
+        /*
+            Navigator.pushReplacement(context,
             MaterialPageRoute(builder: (BuildContext context) => HomeScreen()));
-      }, (String msg) {
-        print('asdada sd ad asd');
-        print(msg);
+            */
+        print(value);
+      }).catchError((error) {
+        print('catched error');
+        print(error);
+        String msg = "Неверный код!";
         showCustomSnackBar(ctx, msg, Colors.red, Icon(MyIcons.warning), 3);
       });
-      */
     }
+  }
+
+  void verifyPhoneNumber(String phoneNumber) {
+    String formattedPhone = _phoneValueController
+        .getUnmaskedText()
+        .replaceAll(RegExp(r'\s\b|\b\s'), '');
+    String phoneNumber = "+7" + formattedPhone;
+
+    FirebaseAuth auth = FirebaseAuth.instance;
+
+    auth.verifyPhoneNumber(
+        phoneNumber: phoneNumber,
+        timeout: const Duration(seconds: 60),
+        verificationCompleted: (PhoneAuthCredential credential) async {
+          print('verificationCompleted');
+          setState(() {
+            _status += 'verificationCompleted\n';
+          });
+          this._phoneAuthCredential = credential;
+          print(credential);
+          await auth.signInWithCredential(credential);
+        },
+        verificationFailed: (FirebaseAuthException e) {
+          print('verificationFailed');
+          if (e.code == 'invalid-phone-number') {
+            print('The provided phone number is not valid.');
+          }
+        },
+        codeSent: (String verificationId, int resendToken) async {
+          print('codeSent');
+
+          this._verificationId = verificationId;
+          print(verificationId);
+          this._code = resendToken;
+          print(resendToken.toString());
+          setState(() {
+            _status += 'Code Sent\n';
+            _smsCodeSent = true;
+          });
+        },
+        codeAutoRetrievalTimeout: (String verificationId) {
+          print('codeAutoRetrievalTimeout');
+          setState(() {
+            _status += 'codeAutoRetrievalTimeout\n';
+          });
+          print(verificationId);
+        });
   }
 
   void _startSmsTimer() {

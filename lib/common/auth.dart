@@ -1,6 +1,7 @@
 import 'package:bibicard_app/common/api.dart';
 import 'package:bibicard_app/common/utils.dart';
 import 'package:dio/dio.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'dart:convert';
@@ -58,6 +59,22 @@ class AuthService {
   }
 
   SignInTemp() async {
+    /*
+    FirebaseAuth.instance.verifyPhoneNumber(
+        phoneNumber: '+71111111111',
+        verificationCompleted: (PhoneAuthCredential credential) {
+          print('verificationCompleted');
+        },
+        verificationFailed: (FirebaseAuthException e) {
+          print('verificationFailed');
+        },
+        codeSent: (String verificationId, int resendToken) {
+          print('codeSent');
+        },
+        codeAutoRetrievalTimeout: (String verificationId) {
+          print('codeAutoRetrievalTimeout');
+        });
+        */
     /*
     var prefs = await SharedPreferences.getInstance();
 

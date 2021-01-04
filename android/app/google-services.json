@@ -8,6 +8,35 @@
   "client": [
     {
       "client_info": {
+        "mobilesdk_app_id": "1:11193977838:android:c7206b58cfc9a3ed345cff",
+        "android_client_info": {
+          "package_name": "kz.smartdev.bibicard"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "11193977838-vm4l3m4qrvbd5oijv7n57jb9lmpgtdp8.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCUKvx2XRPCz1cg7yalkXDmRmiqKxY4mCA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "11193977838-vm4l3m4qrvbd5oijv7n57jb9lmpgtdp8.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:11193977838:android:03718c25297f87b4345cff",
         "android_client_info": {
           "package_name": "kz.smartdev.city_life"
