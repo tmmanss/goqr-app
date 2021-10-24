@@ -2,6 +2,8 @@ import 'package:bibicard_app/screens/login.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
+import 'common/auth.dart';
+
 void main() {
   runApp(MyApp());
 }
@@ -14,12 +16,13 @@ class MyApp extends StatelessWidget {
         future: Firebase.initializeApp(),
         builder: (context, snapshot) {
           return MaterialApp(
-              title: 'BibiCard',
-              theme: ThemeData(
-                primarySwatch: Colors.blueGrey,
-                visualDensity: VisualDensity.adaptivePlatformDensity,
-              ),
-              home: LoginScreen());
+            title: 'BibiCard',
+            theme: ThemeData(
+              primarySwatch: Colors.blueGrey,
+              visualDensity: VisualDensity.adaptivePlatformDensity,
+            ),
+            home: LoginScreen(),
+          );
         });
   }
 }

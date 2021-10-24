@@ -482,7 +482,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     await FirebaseAuth.instance.verifyPhoneNumber(
         phoneNumber: phoneNo,
-        timeout: const Duration(seconds: 5),
+        //timeout: const Duration(seconds: 5),
         verificationCompleted: verified,
         verificationFailed: verificationfailed,
         codeSent: smsSent,

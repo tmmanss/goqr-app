@@ -7,9 +7,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class Api {
-  final String _endpoint = "http://192.168.1.4:8181/";
-  //final String _endpoint = "http://192.168.137.1/city_life_api/";
-  //final String _endpoint = "http://192.168.42.128/city_life_api/";
+  //final String _endpoint = "http://192.168.1.4:8181/";
+  final String _endpoint = "https://citylife-api.smartdev.kz/";
 
   final Dio _dio = Dio();
 
@@ -25,9 +24,9 @@ class Api {
 
     final storage = new FlutterSecureStorage();
     String token = await storage.read(key: "FIREBASE_TOKEN");
-    if (token != null && token != "")
+    if (token != null && token != "") {
       _dio.options.headers['Authorization'] = 'Bearer ' + token;
-
+    }
     print(_endpoint + "" + path);
     final response = await _dio.get(_endpoint + "" + path);
 

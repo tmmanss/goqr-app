@@ -1,7 +1,10 @@
 import 'package:bibicard_app/common/api.dart';
 import 'package:bibicard_app/common/utils.dart';
+import 'package:bibicard_app/screens/home_screen.dart';
+import 'package:bibicard_app/screens/login.dart';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'dart:convert';
@@ -10,7 +13,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthService {
   //Handles Auth
-  /*
+
+  handleAuth2() async {
+    return Builder(builder: (BuildContext context) {
+      final storage = new FlutterSecureStorage();
+      Future<String> token = storage.read(key: "FIREBASE_TOKEN");
+      if (token != null && token != "") {
+        return HomeScreen();
+      } else {
+        return LoginScreen();
+      }
+    });
+  }
+
   handleAuth() {
     return StreamBuilder(
         // ignore: deprecated_member_use
@@ -20,16 +35,15 @@ class AuthService {
             if (CurrentUser == null) loadCurrentUser();
             return HomeScreen();
           } else {
-            return AuthorizationScreen();
+            return LoginScreen();
           }
         });
   }
-  */
 
   loadCurrentUser() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    CurrentUser =
-        getUserFromMap(json.decode(prefs.get("CURRENT_USER"))) as models.User;
+    CurrentUser = getUserFromMap(json.decode(prefs.get("CURRENT_USER")));
+    print(CurrentUser.username);
   }
 
   reloadCurrentUser() async {
@@ -82,10 +96,10 @@ class AuthService {
         SharedPreferences prefs = await SharedPreferences.getInstance();
 
         Api.Instanse.getCurrentUser().then((value) {
-          print(value);
           prefs.remove("CURRENT_USER");
           prefs.setString("CURRENT_USER", json.encode(value));
           CurrentUser = getUserFromMap(value);
+          print(CurrentUser);
           onSuccess();
         }).catchError((Object e) {
           print(e);
