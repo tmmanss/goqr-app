@@ -52,7 +52,7 @@ class _LoginPageState extends State<LoginPage> {
             TextField(
               controller: _phoneController,
               decoration: const InputDecoration(
-                labelText: 'Phone Number 2',
+                labelText: 'Phone Number 3',
                 hintText: '+7XXXXXXXXXX',
               ),
               keyboardType: TextInputType.phone,
