@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>11193977838-j3ukbqttoqe31r11bce8n8v7ee56rfb2.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.11193977838-j3ukbqttoqe31r11bce8n8v7ee56rfb2</string>
+	<key>ANDROID_CLIENT_ID</key>
+	<string>11193977838-epe4resl1348i2asqbgib7f874bckbgg.apps.googleusercontent.com</string>
+	<key>API_KEY</key>
+	<string>AIzaSyA-6Gi7ITevJgJQluhCQ2pUCsm6KCfshfU</string>
+	<key>GCM_SENDER_ID</key>
+	<string>11193977838</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>kz.smartdev.bibicard</string>
+	<key>PROJECT_ID</key>
+	<string>bibi-card</string>
+	<key>STORAGE_BUCKET</key>
+	<string>bibi-card.appspot.com</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:11193977838:ios:0cac65efc5ed3058345cff</string>
+	<key>DATABASE_URL</key>
+	<string>https://bibi-card.firebaseio.com</string>
+</dict>
+</plist>

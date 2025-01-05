@@ -1,21 +1,21 @@
 buildscript {
-    ext.kotlin_version = '1.3.50'
     repositories {
-        google()
-        jcenter()
+        google()  // Required for Firebase
+        mavenCentral()
     }
 
     dependencies {
-        classpath 'com.android.tools.build:gradle:3.5.0'
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
-        classpath 'com.google.gms:google-services:4.3.4'
+        // Add this for Firebase
+        classpath 'com.google.gms:google-services:4.4.2'  
+        classpath 'com.android.tools.build:gradle:7.3.0'  // Use your current version
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:1.7.10"  // Use your current version
     }
 }
 
 allprojects {
     repositories {
         google()
-        jcenter()
+        mavenCentral()
     }
 }
 
@@ -27,6 +27,6 @@ subprojects {
     project.evaluationDependsOn(':app')
 }
 
-task clean(type: Delete) {
+tasks.register("clean", Delete) {
     delete rootProject.buildDir
 }

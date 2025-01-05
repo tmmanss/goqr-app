@@ -15,6 +15,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "11193977838-epe4resl1348i2asqbgib7f874bckbgg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "kz.smartdev.bibicard",
+            "certificate_hash": "9c862f38c173f1bf67da26c4fa16d2543b702cb2"
+          }
+        },
+        {
           "client_id": "11193977838-vm4l3m4qrvbd5oijv7n57jb9lmpgtdp8.apps.googleusercontent.com",
           "client_type": 3
         }
@@ -30,6 +38,13 @@
             {
               "client_id": "11193977838-vm4l3m4qrvbd5oijv7n57jb9lmpgtdp8.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "11193977838-j3ukbqttoqe31r11bce8n8v7ee56rfb2.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "kz.smartdev.bibicard"
+              }
             }
           ]
         }
@@ -67,6 +82,13 @@
             {
               "client_id": "11193977838-vm4l3m4qrvbd5oijv7n57jb9lmpgtdp8.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "11193977838-j3ukbqttoqe31r11bce8n8v7ee56rfb2.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "kz.smartdev.bibicard"
+              }
             }
           ]
         }
