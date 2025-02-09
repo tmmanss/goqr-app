@@ -1,6 +1,8 @@
+import 'package:bibicard_app/pages/home_page.dart'; // Import the HomePage
 import 'package:bibicard_app/pages/register_page.dart';
 import 'package:bibicard_app/services/auth_service.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -10,11 +12,11 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  final _phoneController = TextEditingController();
-  final _passwordController = TextEditingController();
+  final _phoneController = TextEditingController(text: '+77024235952');
+  final _passwordController = TextEditingController(text: '111111');
   final _authService = AuthService();
 
-  void _login() {
+  void _login() async {
     if (_phoneController.text.isEmpty || _passwordController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please fill all fields')),
@@ -25,9 +27,19 @@ class _LoginPageState extends State<LoginPage> {
     _authService.signInWithPhoneAndPassword(
       phoneNumber: _phoneController.text,
       password: _passwordController.text,
-      onSuccess: () {
+      onSuccess: () async {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Login successful!')),
+        );
+
+        // Store user data
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        await prefs.setString('phoneNumber', _phoneController.text);
+        await prefs.setString('password', _passwordController.text);
+
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const HomePage()),
         );
       },
       onError: (String error) {
@@ -52,7 +64,7 @@ class _LoginPageState extends State<LoginPage> {
             TextField(
               controller: _phoneController,
               decoration: const InputDecoration(
-                labelText: 'Phone Number 3',
+                labelText: 'Phone Number',
                 hintText: '+7XXXXXXXXXX',
               ),
               keyboardType: TextInputType.phone,
@@ -61,8 +73,7 @@ class _LoginPageState extends State<LoginPage> {
             TextField(
               controller: _passwordController,
               decoration: const InputDecoration(
-                labelText: 'Password',
-              ),
+                  labelText: 'Password', hintText: '111111'),
               obscureText: true,
             ),
             const SizedBox(height: 24),
