@@ -7,7 +7,7 @@ buildscript {
     dependencies {
         // Add this for Firebase
         classpath 'com.google.gms:google-services:4.4.2'  
-        classpath 'com.android.tools.build:gradle:7.3.0'  // Use your current version
+        classpath 'com.android.tools.build:gradle:8.1.0'  // Use your current version
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:1.7.10"  // Use your current version
     }
 }

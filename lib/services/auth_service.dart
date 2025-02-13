@@ -52,12 +52,26 @@ class AuthService {
           await _auth.signInWithCredential(credential);
 
       if (userCredential.user != null) {
-        // Store additional user data in Firestore
+        final phoneQuery = await _firestore
+            .collection('users')
+            .where('phoneNumber', isEqualTo: userCredential.user!.phoneNumber)
+            .get();
+        if (phoneQuery.docs.isNotEmpty) {
+          throw 'Phone number already registered';
+        }
+
+        final iinQuery = await _firestore
+            .collection('users')
+            .where('iin', isEqualTo: iin)
+            .get();
+        if (iinQuery.docs.isNotEmpty) {
+          throw 'IIN already registered';
+        }
+
         await _firestore.collection('users').doc(userCredential.user!.uid).set({
           'phoneNumber': userCredential.user!.phoneNumber,
           'iin': iin,
-          'password':
-              password, // Note: In production, use proper password hashing
+          'password': password,
           'createdAt': FieldValue.serverTimestamp(),
         });
 

@@ -58,7 +58,7 @@ class _RegisterPageState extends State<RegisterPage> {
     _authService.verifyCodeAndRegister(
       verificationId: _verificationId!,
       smsCode: _smsController.text,
-      iin: _iinController.text,
+      iin: _iinController.text.trim(), // Trim whitespace
       password: _passwordController.text,
       onSuccess: () {
         Navigator.of(context).pop();
