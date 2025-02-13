@@ -2,6 +2,7 @@ import 'package:bibicard_app/pages/home_page.dart'; // Import the HomePage
 import 'package:bibicard_app/pages/register_page.dart';
 import 'package:bibicard_app/services/auth_service.dart';
 import 'package:flutter/material.dart';
+import 'package:qr_code_scanner/qr_code_scanner.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class LoginPage extends StatefulWidget {
@@ -50,6 +51,55 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
+  void _onQRViewCreated(QRViewController controller) {
+    controller.scannedDataStream.listen((scanData) {
+      if (scanData.code != null) {
+        controller.dispose();
+        Navigator.pop(context);
+        // Parse the QR code data and handle login
+        final qrData = scanData.code!;
+        try {
+          // Assuming QR code contains phone and password separated by comma
+          final credentials = qrData.split(',');
+          if (credentials.length == 2) {
+            setState(() {
+              _phoneController.text = credentials[0];
+              _passwordController.text = credentials[1];
+            });
+            _login(); // Automatically login with scanned credentials
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Invalid QR code format')),
+            );
+          }
+        } catch (e) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Error processing QR code')),
+          );
+        }
+      }
+    });
+  }
+
+  Widget _buildQRView() {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Scan QR Code'),
+      ),
+      body: QRView(
+        key: GlobalKey(debugLabel: 'QR'),
+        onQRViewCreated: _onQRViewCreated,
+        overlay: QrScannerOverlayShape(
+          borderColor: Colors.green,
+          borderRadius: 10,
+          borderLength: 30,
+          borderWidth: 10,
+          cutOutSize: 300,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -89,6 +139,20 @@ class _LoginPageState extends State<LoginPage> {
                 );
               },
               child: const Text('Don\'t have an account? Register'),
+            ),
+            SizedBox(
+              width: double.infinity,
+              height: 56,
+              child: IconButton(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => _buildQRView(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.qr_code_scanner, size: 56),
+              ),
             ),
           ],
         ),
