@@ -1,5 +1,9 @@
-import 'package:bibicard_app/services/auth_service.dart';
+import 'package:bibicard_app/data/services/service_locator.dart';
+import 'package:bibicard_app/presentation/home_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:bibicard_app/presentation/utils/phone_formatter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -11,17 +15,29 @@ class RegisterPage extends StatefulWidget {
 class _RegisterPageState extends State<RegisterPage> {
   final _phoneController = TextEditingController();
   final _iinController = TextEditingController();
-  final _passwordController = TextEditingController();
   final _smsController = TextEditingController();
-  final _authService = AuthService();
+  String? referral;
+  final String _uid = '';
+  final _authService = serviceLocator.authService;
 
   String? _verificationId;
   bool _codeSent = false;
 
+  @override
+  void initState() {
+    super.initState();
+    _loadReferral();
+  }
+
+  Future<void> _loadReferral() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      referral = prefs.getString('scannedUserId');
+    });
+  }
+
   void _startPhoneVerification() {
-    if (_phoneController.text.isEmpty ||
-        _iinController.text.isEmpty ||
-        _passwordController.text.isEmpty) {
+    if (_phoneController.text.isEmpty || _iinController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please fill all fields')),
       );
@@ -58,12 +74,19 @@ class _RegisterPageState extends State<RegisterPage> {
     _authService.verifyCodeAndRegister(
       verificationId: _verificationId!,
       smsCode: _smsController.text,
-      iin: _iinController.text.trim(), // Trim whitespace
-      password: _passwordController.text,
-      onSuccess: () {
-        Navigator.of(context).pop();
+      iin: _iinController.text.trim(),
+      referral: referral ?? '',
+      uid: _uid,
+      onSuccess: (String phoneNumber) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Registration successful!')),
+          SnackBar(content: Text('Login successful! uid')),
+        );
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+              builder: (context) => HomePage(
+                    phoneNumber: phoneNumber,
+                  )),
         );
       },
       onError: (String error) {
@@ -85,14 +108,31 @@ class _RegisterPageState extends State<RegisterPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            TextField(
+            TextFormField(
               controller: _phoneController,
               decoration: const InputDecoration(
-                labelText: 'Phone Number',
-                hintText: '+7XXXXXXXXXX',
+                labelText: 'Phone',
+                border: OutlineInputBorder(),
+                hintText: 'Enter your phone number',
+                prefixIcon: Icon(Icons.phone),
+                prefixText: '+7 ',
               ),
               keyboardType: TextInputType.phone,
-              enabled: !_codeSent,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(10),
+                PhoneFormatter(),
+              ],
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'Please enter your phone number';
+                }
+                final cleanValue = value.replaceAll(RegExp(r'[^\d]'), '');
+                if (cleanValue.length < 10) {
+                  return 'Phone number must be 10 digits';
+                }
+                return null;
+              },
             ),
             const SizedBox(height: 16),
             TextField(
@@ -106,14 +146,6 @@ class _RegisterPageState extends State<RegisterPage> {
               enabled: !_codeSent,
             ),
             const SizedBox(height: 16),
-            TextField(
-              controller: _passwordController,
-              decoration: const InputDecoration(
-                labelText: 'Password',
-              ),
-              obscureText: true,
-              enabled: !_codeSent,
-            ),
             if (_codeSent) ...[
               const SizedBox(height: 16),
               TextField(
