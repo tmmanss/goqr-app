@@ -1,4 +1,4 @@
-import 'package:bibicard_app/presentation/home_page.dart'; // Import the HomePage
+import 'package:bibicard_app/presentation/home_page.dart'; 
 import 'package:bibicard_app/presentation/qr_scanner_overlay.dart';
 import 'package:bibicard_app/presentation/register_page.dart';
 import 'package:bibicard_app/data/services/service_locator.dart';
@@ -221,17 +221,17 @@ class _LoginPageState extends State<LoginPage> {
                   _codeSent ? _verifyCodeLogin : _startPhoneVerificationLogin,
               child: Text(_codeSent ? 'Verify Code' : 'Send Code'),
             ),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pushNamed(context, '/user-info');
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.green,
-                foregroundColor: Colors.white,
-              ),
-              child: const Text('Submit User Information'),
-            ),
+            // const SizedBox(height: 16),
+            // ElevatedButton(
+            //   onPressed: () {
+            //     Navigator.pushNamed(context, '/user-info');
+            //   },
+            //   style: ElevatedButton.styleFrom(
+            //     backgroundColor: Colors.green,
+            //     foregroundColor: Colors.white,
+            //   ),
+            //   child: const Text('Submit User Information'),
+            // ),
             const Text('Don\'t have an account? Register by QR'),
             SizedBox(
               width: double.infinity,

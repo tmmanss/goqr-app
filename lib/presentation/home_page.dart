@@ -1,4 +1,4 @@
-import 'package:bibicard_app/presentation/user_info.dart';
+// import 'package:bibicard_app/presentation/user_info.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -34,9 +34,11 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _loadUserData() async {
     try {
+      final phoneNumber = widget.phoneNumber;
+
       final userQuery = await FirebaseFirestore.instance
           .collection('users')
-          .where('phoneNumber', isEqualTo: widget.phoneNumber)
+          .where('phoneNumber', isEqualTo: phoneNumber)
           .get();
 
       if (userQuery.docs.isNotEmpty) {
@@ -44,13 +46,10 @@ class _HomePageState extends State<HomePage> {
         final userData = userDoc.data();
         final docId = userDoc.id;
 
-        print('Firestore document ID: $docId');
-        print(userData);
-
         setState(() {
           _phoneNumber = widget.phoneNumber;
           _iin = userData['iin'] as String;
-          _refferal = userData['referral'] as String;
+          _refferal = userData['referral'] ?? '';
           _docId = docId;
         });
       }
@@ -62,7 +61,6 @@ class _HomePageState extends State<HomePage> {
   Future<void> _loadReferralData() async {
     try {
       if (_refferal == null || _refferal!.isEmpty) {
-        print('Referral is empty');
         return;
       }
 
@@ -76,11 +74,9 @@ class _HomePageState extends State<HomePage> {
         setState(() {
           _referralPhone = userData?['phoneNumber'] as String?;
         });
-      } else {
-        print('No user found with referral ID $_refferal');
-      }
+      } else {}
     } catch (e) {
-      print('Error loading referral data: $e');
+      debugPrint('Error loading referral data: $e');
     }
   }
 
@@ -89,18 +85,19 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Home'),
+        automaticallyImplyLeading: false,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.person),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const UserInfoScreen(),
-                ),
-              );
-            },
-          ),
+          // IconButton(
+          //   icon: const Icon(Icons.person),
+          //   onPressed: () {
+          //     Navigator.push(
+          //       context,
+          //       MaterialPageRoute(
+          //         builder: (context) => const UserInfoScreen(),
+          //       ),
+          //     );
+          //   },
+          // ),
           IconButton(
             icon: const Icon(Icons.settings),
             onPressed: () {
@@ -115,36 +112,37 @@ class _HomePageState extends State<HomePage> {
         ],
       ),
       body: Center(
-        child: _phoneNumber != null
+        child: (_phoneNumber != null && _iin != null && _docId != null)
             ? Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text('You invited by: $_referralPhone'),
+                  if (_referralPhone != null)
+                    Text('Referral Phone: $_referralPhone'),
                   const SizedBox(height: 8),
                   Text('Phone: $_phoneNumber'),
                   const SizedBox(height: 8),
                   Text('IIN: $_iin'),
-                  const SizedBox(height: 8),
-                  Text('Referral ID: ${_refferal}'),
-                  const SizedBox(height: 8),
-                  Text('User ID: ${_docId}'),
-                  const SizedBox(height: 16),
+                  // const SizedBox(height: 8),
+                  // Text('Referral ID: ${_refferal}'),
+                  // const SizedBox(height: 8),
+                  // Text('User ID: ${_docId}'),
+                  // const SizedBox(height: 16),
                   QrImageView(
                     data: _docId,
                     version: QrVersions.auto,
                     size: 200.0,
                   ),
-                  const SizedBox(height: 24),
-                  ElevatedButton(
-                    onPressed: () {
-                      Navigator.pushNamed(context, '/view-users');
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue,
-                      foregroundColor: Colors.white,
-                    ),
-                    child: const Text('View All Users'),
-                  ),
+                  // const SizedBox(height: 24),
+                  // ElevatedButton(
+                  //   onPressed: () {
+                  //     Navigator.pushNamed(context, '/view-users');
+                  //   },
+                  //   style: ElevatedButton.styleFrom(
+                  //     backgroundColor: Colors.blue,
+                  //     foregroundColor: Colors.white,
+                  //   ),
+                  //   child: const Text('View All Users'),
+                  // ),
                 ],
               )
             : const Text('No data'),
